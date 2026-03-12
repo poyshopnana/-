@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ Script Gem – สร้างสคริปต์คลิปสั้น</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4A943;
+    --gold-light: #F0CC78;
+    --dark: #0E0B14;
+    --dark2: #1A1426;
+    --dark3: #221C30;
+    --purple: #7B5EA7;
+    --purple-light: #A07DD4;
+    --text: #F0EAF8;
+    --text-muted: #9A8CB0;
+    --card: #1E1830;
+    --border: rgba(212,169,67,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 10%, rgba(123,94,167,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(212,169,67,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .gem-icon {
+    font-size: 52px;
+    display: block;
+    margin-bottom: 12px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--purple-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .header p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    font-weight: 300;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease both;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+  }
+
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  /* Topic chips */
+  .topics-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .topic-chip {
+    background: var(--dark3);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 18px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .topic-chip:hover {
+    border-color: var(--gold);
+    color: var(--gold-light);
+    transform: translateY(-1px);
+  }
+
+  .topic-chip.selected {
+    background: linear-gradient(135deg, rgba(212,169,67,0.15), rgba(123,94,167,0.15));
+    border-color: var(--gold);
+    color: var(--gold-light);
+    box-shadow: 0 0 12px rgba(212,169,67,0.15);
+  }
+
+  /* Count input */
+  .count-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .count-label {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    flex: 1;
+  }
+
+  .count-controls {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .count-btn {
+    background: none;
+    border: none;
+    color: var(--gold);
+    font-size: 1.4rem;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .count-btn:hover { background: rgba(212,169,67,0.1); }
+
+  .count-display {
+    min-width: 48px;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* Custom topic */
+  .custom-input {
+    width: 100%;
+    background: var(--dark3);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 0.95rem;
+    font-family: 'Sarabun', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .custom-input:focus { border-color: var(--gold); }
+  .custom-input::placeholder { color: var(--text-muted); }
+
+  /* Generate button */
+  .btn-generate {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--purple));
+    border: none;
+    border-radius: 14px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .btn-generate:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(212,169,67,0.3);
+  }
+
+  .btn-generate:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Loading */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+  }
+
+  .loading.show { display: block; }
+
+  .loader {
+    width: 48px; height: 48px;
+    border: 3px solid var(--dark3);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Results */
+  .results { display: none; }
+  .results.show { display: block; animation: fadeUp 0.5s ease both; }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .result-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--gold-light);
+  }
+
+  .btn-copy-all {
+    background: rgba(212,169,67,0.1);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-copy-all:hover {
+    background: rgba(212,169,67,0.2);
+  }
+
+  /* Script cards */
+  .script-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .script-card:hover { transform: translateY(-2px); }
+
+  .script-card-header {
+    background: linear-gradient(135deg, rgba(212,169,67,0.08), rgba(123,94,167,0.08));
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .script-num {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+  }
+
+  .script-topic-tag {
+    font-size: 0.78rem;
+    background: rgba(123,94,167,0.2);
+    border: 1px solid rgba(123,94,167,0.3);
+    padding: 3px 12px;
+    border-radius: 20px;
+    color: var(--purple-light);
+  }
+
+  .script-body {
+    padding: 20px;
+  }
+
+  .script-section {
+    margin-bottom: 14px;
+  }
+
+  .script-section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .script-section-content {
+    color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .hook-text { color: var(--gold-light); font-weight: 600; font-size: 1.05rem; }
+  .cta-text { color: var(--purple-light); font-style: italic; }
+
+  .script-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .duration-badge {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .btn-copy {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-copy:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Error */
+  .error-box {
+    display: none;
+    background: rgba(220,60,60,0.1);
+    border: 1px solid rgba(220,60,60,0.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    color: #FF8080;
+    margin-top: 16px;
+    font-size: 0.9rem;
+  }
+
+  .error-box.show { display: block; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <span class="gem-icon">💎</span>
+    <h1>Script Gem</h1>
+    <p>สร้างสคริปต์คลิปสั้น 30–40 วินาที ด้วย AI · เพียงเลือกหัวข้อและจำนวน</p>
+  </div>
+
+  <!-- Topic selector -->
+  <div class="card" style="animation-delay:0.1s">
+    <div class="card-title">🎯 เลือกหัวข้อ</div>
+    <div class="topics-grid" id="topicsGrid">
+      <div class="topic-chip" data-topic="แรงบันดาลใจ">✨ แรงบันดาลใจ</div>
+      <div class="topic-chip" data-topic="ความสำเร็จ">🏆 ความสำเร็จ</div>
+      <div class="topic-chip" data-topic="คำคม">💬 คำคม</div>
+      <div class="topic-chip" data-topic="ความรัก">❤️ ความรัก</div>
+      <div class="topic-chip" data-topic="ความสัมพันธ์">🤝 ความสัมพันธ์</div>
+      <div class="topic-chip" data-topic="การปล่อยวาง">🕊️ การปล่อยวาง</div>
+      <div class="topic-chip" data-topic="สติ">🧘 สติ</div>
+      <div class="topic-chip" data-topic="ธรรมะ">☸️ ธรรมะ</div>
+      <div class="topic-chip" data-topic="การพัฒนาตัวเอง">🌱 การพัฒนาตัวเอง</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card-title">✍️ หรือพิมพ์หัวข้อเอง</div>
+    <input type="text" class="custom-input" id="customTopic" placeholder="เช่น ความกล้าหาญ, การเริ่มต้นใหม่, ความเชื่อมั่นในตัวเอง..." />
+  </div>
+
+  <!-- Count selector -->
+  <div class="card" style="animation-delay:0.2s">
+    <div class="card-title">📋 จำนวนสคริปต์</div>
+    <div class="count-row">
+      <span class="count-label">ต้องการสร้างกี่สคริปต์?</span>
+      <div class="count-controls">
+        <button class="count-btn" id="decreaseBtn" onclick="changeCount(-1)">−</button>
+        <span class="count-display" id="countDisplay">3</span>
+        <button class="count-btn" id="increaseBtn" onclick="changeCount(1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generate button -->
+  <button class="btn-generate" id="generateBtn" onclick="generateScripts()">
+    ✨ สร้างสคริปต์
+  </button>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Loading -->
+  <div class="loading" id="loadingBox">
+    <div class="loader"></div>
+    <p>กำลังสร้างสคริปต์ กรุณารอสักครู่...</p>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="resultsBox">
+    <div class="result-header">
+      <h2 id="resultTitle">สคริปต์ของคุณ</h2>
+      <button class="btn-copy-all" onclick="copyAll()">📋 คัดลอกทั้งหมด</button>
+    </div>
+    <div id="scriptsList"></div>
+  </div>
+</div>
+
+<script>
+let selectedTopic = '';
+let scriptCount = 3;
+
+// Topic chip selection
+document.querySelectorAll('.topic-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    selectedTopic = chip.dataset.topic;
+    document.getElementById('customTopic').value = '';
+  });
+});
+
+document.getElementById('customTopic').addEventListener('input', (e) => {
+  if (e.target.value.trim()) {
+    document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('selected'));
+    selectedTopic = '';
+  }
+});
+
+function changeCount(delta) {
+  scriptCount = Math.min(10, Math.max(1, scriptCount + delta));
+  document.getElementById('countDisplay').textContent = scriptCount;
+}
+
+async function generateScripts() {
+  const customVal = document.getElementById('customTopic').value.trim();
+  const topic = customVal || selectedTopic;
+
+  if (!topic) {
+    showError('กรุณาเลือกหัวข้อ หรือพิมพ์หัวข้อที่ต้องการ');
+    return;
+  }
+
+  hideError();
+  setLoading(true);
+  document.getElementById('resultsBox').classList.remove('show');
+
+  const prompt = `คุณคือผู้เชี่ยวชาญด้านการสร้างคอนเทนต์สื่อสังคมออนไลน์ภาษาไทย โดยเฉพาะคลิปสั้น TikTok / Reels / YouTube Shorts
+
+สร้างสคริปต์คลิปสั้น จำนวน ${scriptCount} สคริปต์ ในหัวข้อ "${topic}"
+แต่ละสคริปต์ต้องมีความยาว 30-40 วินาที เมื่อพูดออกเสียง
+
+โครงสร้างแต่ละสคริปต์:
+1. HOOK (0-5 วินาที): ประโยคเปิดที่ดึงดูดทันที ทำให้คนอยากดูต่อ
+2. BODY (5-30 วินาที): เนื้อหาหลัก อาจเป็นเรื่องเล่า คำคม ความคิด หรือบทเรียน
+3. CTA (30-40 วินาที): ปิดท้ายด้วยประโยคที่สร้างแรงบันดาลใจหรือเรียกให้ผู้ดูมีส่วนร่วม
+
+ตอบในรูปแบบ JSON array เท่านั้น ห้ามมีข้อความอื่น ดังนี้:
+[
+  {
+    "script_number": 1,
+    "topic": "${topic}",
+    "hook": "...",
+    "body": "...",
+    "cta": "...",
+    "estimated_seconds": 35,
+    "hashtags": ["#...", "#..."]
+  }
+]
+
+สำคัญ:
+- เขียนภาษาไทยที่เป็นธรรมชาติ อ่านแล้วรู้สึกได้ถึงอารมณ์
+- Hook ต้องแรง น่าสนใจ ไม่ธรรมดา
+- Body ต้องกระชับแต่มีใจความครบ
+- แต่ละสคริปต์ต้องแตกต่างกัน ไม่ซ้ำแนวทาง
+- ตอบ JSON เท่านั้น`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content?.map(b => b.text || '').join('') || '';
+    const clean = text.replace(/```json|```/g, '').trim();
+    const scripts = JSON.parse(clean);
+
+    renderScripts(scripts, topic);
+  } catch (err) {
+    showError('เกิดข้อผิดพลาดในการสร้างสคริปต์ กรุณาลองใหม่อีกครั้ง');
+  } finally {
+    setLoading(false);
+  }
+}
+
+function renderScripts(scripts, topic) {
+  const list = document.getElementById('scriptsList');
+  const title = document.getElementById('resultTitle');
+  title.textContent = `สคริปต์ หัวข้อ "${topic}" — ${scripts.length} สคริปต์`;
+
+  list.innerHTML = scripts.map((s, i) => `
+    <div class="script-card">
+      <div class="script-card-header">
+        <span class="script-num">สคริปต์ที่ ${s.script_number || i+1}</span>
+        <span class="script-topic-tag">${s.topic}</span>
+      </div>
+      <div class="script-body">
+        <div class="script-section">
+          <div class="script-section-label">🎣 Hook (เปิดตัว)</div>
+          <div class="script-section-content hook-text">${s.hook}</div>
+        </div>
+        <div class="script-section">
+          <div class="script-section-label">📖 Body (เนื้อหา)</div>
+          <div class="script-section-content">${s.body}</div>
+        </div>
+        <div class="script-section">
+          <div class="script-section-label">💫 CTA (ปิดท้าย)</div>
+          <div class="script-section-content cta-text">${s.cta}</div>
+        </div>
+        ${s.hashtags ? `<div style="margin-top:8px;">${s.hashtags.map(h => `<span style="display:inline-block;margin:3px 4px 0 0;padding:3px 10px;background:rgba(123,94,167,0.15);border-radius:20px;font-size:0.78rem;color:#A07DD4;">${h}</span>`).join('')}</div>` : ''}
+      </div>
+      <div class="script-footer">
+        <span class="duration-badge">⏱️ ประมาณ ${s.estimated_seconds || 35} วินาที</span>
+        <button class="btn-copy" onclick="copyScript(${i})">📋 คัดลอก</button>
+      </div>
+    </div>
+  `).join('');
+
+  window._scripts = scripts;
+  document.getElementById('resultsBox').classList.add('show');
+  document.getElementById('resultsBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyScript(i) {
+  const s = window._scripts[i];
+  const text = `=== สคริปต์คลิปสั้น หัวข้อ "${s.topic}" ===\n\n🎣 HOOK:\n${s.hook}\n\n📖 BODY:\n${s.body}\n\n💫 CTA:\n${s.cta}\n\n${s.hashtags?.join(' ') || ''}`;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('คัดลอกแล้ว!');
+  });
+}
+
+function copyAll() {
+  const text = window._scripts.map((s, i) =>
+    `=== สคริปต์ที่ ${i+1}: "${s.topic}" ===\n\n🎣 HOOK: ${s.hook}\n\n📖 BODY: ${s.body}\n\n💫 CTA: ${s.cta}\n\n${s.hashtags?.join(' ') || ''}\n\n${'─'.repeat(50)}`
+  ).join('\n\n');
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('คัดลอกทั้งหมดแล้ว!');
+  });
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#D4A943;color:#0E0B14;padding:10px 24px;border-radius:30px;font-weight:700;font-family:Sarabun,sans-serif;z-index:999;animation:fadeUp 0.3s ease;';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+function setLoading(show) {
+  document.getElementById('loadingBox').classList.toggle('show', show);
+  document.getElementById('generateBtn').disabled = show;
+}
+
+function showError(msg) {
+  const box = document.getElementById('errorBox');
+  box.textContent = '⚠️ ' + msg;
+  box.classList.add('show');
+}
+
+function hideError() {
+  document.getElementById('errorBox').classList.remove('show');
+}
+</script>
+</body>
+</html>
